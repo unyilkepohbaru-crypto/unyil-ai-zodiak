@@ -8,11 +8,11 @@ app.post("/api/zodiac",async(req,res)=>{try{
  const name=String(req.body?.name||"kakak").trim().slice(0,60)||"kakak",birth=String(req.body?.birth||"").trim(),sign=String(req.body?.sign||"").trim().slice(0,30);
  if(!birth&&!sign)return res.status(400).json({error:"Isi tanggal lahir atau nama zodiak."});
  if(birth&&!/^\d{4}-\d{2}-\d{2}$/.test(birth))return res.status(400).json({error:"Format tanggal lahir tidak valid."});
- if(!process.env.OPENAI_API_KEY)return res.status(503).json({error:"AI belum diaktifkan. Tambahkan OPENAI_API_KEY pada Variables Railway."});
+ if(!process.env.OPENAI_API_KEY)return res.status(503).json({error:"AI belum diaktifkan. Tambahkan OPENAI_API_KEY pada Environment Variables hosting."});
  const input="Buat bacaan zodiak hiburan berbahasa Indonesia yang hangat, ringan, positif, dan personal untuk "+name+". "+(birth?"Tanggal lahir: "+birth+". ":"")+(sign?"Zodiak: "+sign+". ":"")+"Sajikan sekitar 100-140 kata dengan bagian Cinta, Rezeki, Karier, dan Keberuntungan, cocok dibacakan saat TikTok LIVE. Tegaskan secara ringan bahwa ini hiburan/refleksi, bukan kepastian. Hindari nasihat medis, hukum, atau investasi.";
  const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+process.env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:process.env.OPENAI_MODEL||"gpt-6.3-astra",store:false,input:[{role:"user",content:[{type:"input_text",text:input}]}]})});
  const data=await r.json();
- if(!r.ok){console.error("OpenAI API error",r.status,data?.error?.message||"");return res.status(502).json({error:"AI tidak bisa menjawab. Periksa API Key, saldo, dan nama model di Railway."})}
+ if(!r.ok){console.error("OpenAI API error",r.status,data?.error?.message||"");return res.status(502).json({error:"AI tidak bisa menjawab. Periksa API Key, saldo, dan nama model pada Environment Variables hosting."})}
  const answer=(data.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n").trim();
  if(!answer)return res.status(502).json({error:"AI tidak mengirimkan teks ramalan. Coba lagi."});
  res.json({ok:true,text:answer});
